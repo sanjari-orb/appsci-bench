@@ -358,28 +358,44 @@ tags:
 {chr(10).join(configs)}
 ---
 
-# AppSci-Bench
+# AppSci-Bench: Can LLMs Build AI Agents and Make Them Better?
 
-The held-out evaluation cases of **AppSci-Bench**, from the paper
-[AppSci-Bench: Can LLMs Build AI Agents and Make Them Better?](https://arxiv.org/abs/{PAPER_ARXIV_ID}).
+[**Paper**](https://huggingface.co/papers/{PAPER_ARXIV_ID}) |
+[**arXiv**](https://arxiv.org/abs/{PAPER_ARXIV_ID}) |
+[**Code**]({GITHUB_URL})
 
-In AppSci-Bench, an *applied scientist* agent is given a business problem and must solve it by
-building another AI system, the *artifact*. It elicits requirements from a simulated business user,
-explores a sandboxed environment, builds and deploys the artifact, and improves it against its own
-internal benchmark. The submitted artifact is then scored on held-out cases it never saw during the
-build. This dataset contains those held-out cases: {total} across {len(tables)} tasks.
+This dataset holds the held-out evaluation cases of **AppSci-Bench**, a benchmark for LLM agents
+that act as applied scientists: given a business problem, the agent has to build, deploy and improve
+another AI system that solves it.
 
-This is a copy of the eval cases only. Running the benchmark also needs the task environments,
-simulated-user personas and graders, which are in the GitHub repository:
-<{GITHUB_URL}>.
+## Overview
+
+Each task in AppSci-Bench has two phases.
+
+1. **Build.** The agent under test (the *builder*) elicits requirements from a simulated business
+   user, explores a sandboxed environment of databases, APIs, tools and documents, and builds an AI
+   system, the *artifact*. It may write its own internal evaluation and iterate against it before
+   submitting the artifact as a running HTTP service.
+2. **Evaluation.** The submitted artifact is scored on held-out cases with new data and scenarios
+   the builder never saw. Each task combines several objectives, each a deterministic check or an
+   LLM judge with a rubric, into one task score.
+
+This dataset contains those held-out cases: {total} across {len(tables)} tasks. It is the evaluation
+data only. Running the full benchmark also needs the task environments, simulated-user personas and
+graders, which are in the [GitHub repository]({GITHUB_URL}) along with instructions for evaluating a
+new model or agent. Results and analysis are in the
+[paper](https://huggingface.co/papers/{PAPER_ARXIV_ID}).
 
 ## Loading
 
 ```python
 from datasets import load_dataset
 
-all_cases = load_dataset("Uniphore/appsci-bench", split="test")             # every task
-one_task = load_dataset("Uniphore/appsci-bench", "{first}", split="test")  # one task
+# Every task in one table
+all_cases = load_dataset("Uniphore/appsci-bench", split="test")
+
+# One task
+one_task = load_dataset("Uniphore/appsci-bench", "{first}", split="test")
 ```
 
 ## Tasks
@@ -416,8 +432,8 @@ contracts, markdown, CSV) are included in `content`. Binary files (PDF, PPTX, DO
 LFS. Only `slides_generator` has binary files.
 
 How each task turns an artifact's answer into a score (the objectives, their weights, and which are
-deterministic checks or LLM judges) is defined in `tasks/<task>/spec.yaml` and
-`tasks/<task>/eval.py` in the GitHub repository.
+deterministic checks or LLM judges) is defined in each task's `spec.yaml` and `eval.py` under
+[`tasks/`]({GITHUB_URL}/tree/main/tasks) in the GitHub repository.
 
 ## Intended use
 

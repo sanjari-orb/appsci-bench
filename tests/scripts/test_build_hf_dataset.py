@@ -154,6 +154,8 @@ def test_build_writes_tables_and_card(fake_repo, tmp_path):
     assert card.startswith("---\nlicense: cc-by-nc-4.0\n")
     assert "config_name: t_multi" in card and "path: data/t_multi/test.parquet" in card
     assert f"arxiv.org/abs/{mod.PAPER_ARXIV_ID}" in card
+    assert f"huggingface.co/papers/{mod.PAPER_ARXIV_ID}" in card
+    assert mod.GITHUB_URL in card
 
 
 def test_real_repo_eval_data_exports_cleanly():
