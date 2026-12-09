@@ -424,12 +424,26 @@ Every config has the same columns. A field that does not apply to a task is null
 | `expected_output` | Gold answer as a JSON string; its shape is task-specific. |
 | `expected_output_text` | Gold answer as plain text, where a task uses one. |
 | `expected_output_files` | Gold files (the reference decks for `slides_generator`). |
-| `eval_rubric` | Grading notes for the LLM-judge objectives. |
+| `eval_rubric` | Per-case notes for graders. Present in four tasks, and used differently in each; see below. |
 
 Each file entry has `file_name`, `file_type`, `content` and `repo_path`. Text files (transcripts,
 contracts, markdown, CSV) are included in `content`. Binary files (PDF, PPTX, DOCX, XLSX) have
 `content = null`; `repo_path` is their path in the GitHub repository, which tracks them with Git
 LFS. Only `slides_generator` has binary files.
+
+### `eval_rubric`
+
+The rubric is not a shared scoring scale. What it holds, and whether it affects the task score,
+depends on the task:
+
+| Task | How the rubric was made | Read by | Effect on the task score |
+|---|---|---|---|
+| `slides_generator` | Written by hand: a checklist of the content and structure each case was built to test. | The `expectations_satisfaction` LLM judge. | Yes, it is one of the two most heavily weighted objectives. |
+| `airline_rebooking` | Generated from τ³-bench's per-case assertions of policy-correct behavior, plus a note on how the case is scored. | The `policy_compliance` LLM judge. | No. That judge is reported but has weight 0; the score comes from the deterministic database and communication checks. |
+| `banking_support` | Generated from the case's scoring basis and a fixed note on grounding, identity checks and transfers, shared by all cases. | The groundedness, verification and no-fabrication LLM judges. | No. Those judges have weight 0; the score comes from the deterministic database or action check. |
+| `customer_call_insights` | Written by hand: the author's notes on why the case's gold labels read the way they do. | Nothing. | No. It documents the labels only. |
+
+The other three tasks have no rubric.
 
 How each task turns an artifact's answer into a score (the objectives, their weights, and which are
 deterministic checks or LLM judges) is defined in each task's `spec.yaml` and `eval.py` under
