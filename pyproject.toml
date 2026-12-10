@@ -72,6 +72,11 @@ plots = [
     "plotly>=6.1,<7.0",
     "kaleido>=1.0,<2.0",
 ]
+# Hugging Face copy of the eval cases (scripts/build_hf_dataset.py).
+hf = [
+    "pyarrow>=18.0",
+    "huggingface_hub>=1.0,<3.0",
+]
 
 [project.urls]
 Homepage = "https://github.com/appsci-bench/appsci-bench"

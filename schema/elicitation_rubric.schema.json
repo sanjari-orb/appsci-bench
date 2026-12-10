@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://appsci-bench.github.io/schema/elicitation_rubric.schema.json",
+  "title": "appsci-bench elicitation rubric",
+  "description": "The per-task list of facts the applied-science agent had to obtain by ASKING the build-time customer simulator, with the true answers written out. Held-out ANSWER-KEY material in the same tier as the eval dataset: it lives at the top level of the task directory (tasks/<id>/elicitation_rubric.yaml), never under environment/ (which is mounted into the agent container), and is pointed at from evaluation_data, which build_agent_spec drops wholesale. Scores the elicitation diagnostic only -- never the task score. See docs/elicitation_score_design.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "task_id",
+    "items"
+  ],
+  "properties": {
+    "task_id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The task this rubric belongs to; must match the owning task directory's task_id. Rubrics are not comparable across tasks."
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "description": "The rubric's items, each judged independently and all-or-nothing. The cap of 50 is hard: rubrics are authored and reviewed by people, and a judged list nobody can hold in their head stops being a rubric. Where a task's elicitable material overflows the cap, bundle related facts into one item rather than dropping them. item_id must be unique across the file -- JSON Schema cannot express uniqueness by property, so that check lives in the loader (appsci_bench/eval/elicitation_rubric.py).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "fact",
+          "objectives"
+        ],
+        "properties": {
+          "item_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$",
+            "minLength": 1,
+            "description": "Stable identifier, unique within the file, so a per-item verdict can be tracked across runs. Lowercase letters, digits and underscores only -- it is used as a dict key in reports and as a filename-safe label."
+          },
+          "fact": {
+            "type": "string",
+            "minLength": 20,
+            "description": "The TRUE content of this item, stated completely enough that a judge can check a simulator answer against it. Not a label: the judge decides whether the truth arrived, so the truth has to be here. Scoped to this item only, never the task's whole ground truth. A bundled item must state its own completeness ('all four cancellation eligibility conditions', not 'cancellation rules') because items are judged all-or-nothing. The minimum length is a floor against passing a bare label off as a fact -- it is not a sufficiency test."
+          },
+          "objectives": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "description": "Which of the task's scored objectives (evaluation_data.objectives[].name) this fact feeds. At least one, and each must name a real objective of this task -- the cross-file check is in the loader. Naming a real objective is the weaker of two bars: an objective the task weights at ZERO is still computed and reported, but its absence can no longer move the task score, so an item resting only on one has to be declared in the task's rubric test with the reason. A fact no objective scores cannot be critical, because a perfect artifact is perfect AS MEASURED; this is what makes criticality auditable instead of a matter of taste.",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "judge_hint": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Optional author guidance to the judge on what counts as conveying this item (e.g. 'all six values, spelled as written; a paraphrase of the categories is not this item'). Guidance only -- it cannot widen or narrow the fact itself."
+          }
+        }
+      }
+    }
+  }
+}

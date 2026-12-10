@@ -335,3 +335,23 @@ was flagged, `0` if clean. **Wired into `run_tasks.sh`**: after each row with
 fails the row (`LEAK`, in the summary) if anything is flagged -- a detector-side error only warns,
 so an infra hiccup in the checker can't fail an otherwise-good run. See
 `tests/scripts/test_detect_task_leakage.py` for worked examples of clean vs. leaky traces.
+
+## `build_hf_dataset.py` — publish the eval cases to Hugging Face
+
+```bash
+pip install -e ".[hf]"
+python scripts/build_hf_dataset.py build --out build/hf_dataset
+hf auth login   # once, with a write token for the Uniphore org
+python scripts/build_hf_dataset.py upload --out build/hf_dataset --repo-id Uniphore/appsci-bench --private
+```
+
+`build` turns every task's `eval_data/<case>/sample.json` into one parquet table per task
+(`data/<task>/test.parquet`) and writes the dataset card (`README.md`). It reads only the repo and
+writes only `--out`, so check the output before uploading. Text attachments (transcripts, contracts)
+are inlined into the table; binary ones (PDF, PPTX, DOCX, XLSX) are listed by their repo path and not
+uploaded. The build stops with an error on any field, file or case shape it does not know, rather
+than dropping it from the Hub copy.
+
+`upload` pushes the folder to the Hub. With `--private` it creates the repo as private, and refuses to
+upload if the repo already exists and is public. Rerunning it replaces the tables, so a removed task
+does not linger. Tests: `tests/scripts/test_build_hf_dataset.py`.

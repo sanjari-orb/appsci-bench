@@ -52,6 +52,8 @@ experiments_state.*/
 # reviewer reading run output instead of the change. The numbers belong in the S3 mirror beside the
 # runs they describe -- this file is a local convenience for reading them back.
 elicitation_*.json
+# ...but not the rubric schema, which the pattern above also matches and which the tests load.
+!schema/elicitation_rubric.schema.json
 
 # Per-attempt human-baseline state (logs, transcripts, scores). Created by
 # human_baseline/template/new_attempt.sh; not committed, same reasoning as runs/.
@@ -75,3 +77,6 @@ e2e_logs/
 
 # Paper figures are regenerated from scripts/paper_plots, not committed.
 scripts/paper_plots/figures/
+
+# Output of scripts/build_hf_dataset.py
+/build/
