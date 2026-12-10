@@ -3,6 +3,7 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2611.25360">Paper</a> -
   <a href="https://arxiv.org/pdf/2611.25360">PDF</a> -
+  <a href="https://huggingface.co/papers/2611.25360">HF Paper</a> -
   <a href="https://huggingface.co/datasets/Uniphore/appsci-bench">Dataset</a> -
   <a href="#-results">Results</a> -
   <a href="#-citation">Citation</a>
@@ -11,6 +12,9 @@
 <p align="center">
   <a href="https://arxiv.org/abs/2611.25360">
     <img src="https://img.shields.io/badge/arXiv-2611.25360-b31b1b.svg" alt="arXiv 2611.25360">
+  </a>
+  <a href="https://huggingface.co/papers/2611.25360">
+    <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Paper-2611.25360-yellow.svg" alt="Hugging Face paper page 2611.25360">
   </a>
   <a href="https://huggingface.co/datasets/Uniphore/appsci-bench">
     <img src="https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-Uniphore%2Fappsci--bench-yellow.svg" alt="Hugging Face dataset Uniphore/appsci-bench">
@@ -36,6 +40,7 @@ agent builder, and to regenerate the paper's tables and figures from our recorde
 
 ## 📢 Updates
 
+- **2026-12-09**: Held-out evaluation cases released on Hugging Face as [`Uniphore/appsci-bench`](https://huggingface.co/datasets/Uniphore/appsci-bench), with a [paper page](https://huggingface.co/papers/2611.25360).
 - **2026-11-19**: Paper released on [arXiv](https://arxiv.org/abs/2611.25360), along with the benchmark, the AppSci-Agent harness and the recorded results.
 
 ## 🚀 Running the benchmark
