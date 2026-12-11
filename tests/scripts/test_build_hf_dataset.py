@@ -38,6 +38,7 @@ def _task(root: pathlib.Path, task: str, turn_type: str, samples: dict[str, dict
 def fake_repo(tmp_path, monkeypatch):
     monkeypatch.setitem(mod.TASK_INFO, "t_single", {"title": "S", "summary": "s", "source": "x"})
     monkeypatch.setitem(mod.TASK_INFO, "t_multi", {"title": "M", "summary": "m", "source": "x"})
+    monkeypatch.setattr(mod, "DEFAULT_CONFIG", "t_single")
     _task(
         tmp_path,
         "t_single",
@@ -156,6 +157,24 @@ def test_build_writes_tables_and_card(fake_repo, tmp_path):
     assert f"arxiv.org/abs/{mod.PAPER_ARXIV_ID}" in card
     assert f"huggingface.co/papers/{mod.PAPER_ARXIV_ID}" in card
     assert mod.GITHUB_URL in card
+
+
+def test_card_marks_only_the_default_config(fake_repo, tmp_path, monkeypatch):
+    pytest.importorskip("pyarrow")
+    yaml = pytest.importorskip("yaml")
+    monkeypatch.setattr(mod, "DEFAULT_CONFIG", "t_multi")
+    mod.build(fake_repo, tmp_path / "out")
+    front = (tmp_path / "out" / "README.md").read_text(encoding="utf-8").split("---\n")[1]
+    configs = yaml.safe_load(front)["configs"]
+    assert [c["config_name"] for c in configs if c.get("default")] == ["t_multi"]
+    assert "all" in [c["config_name"] for c in configs]
+
+
+def test_build_rejects_unknown_default_config(fake_repo, tmp_path, monkeypatch):
+    pytest.importorskip("pyarrow")
+    monkeypatch.setattr(mod, "DEFAULT_CONFIG", "no_such_task")
+    with pytest.raises(mod.BuildError, match="DEFAULT_CONFIG"):
+        mod.build(fake_repo, tmp_path / "out")
 
 
 def test_real_repo_eval_data_exports_cleanly():
