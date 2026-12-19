@@ -157,6 +157,7 @@ def test_build_writes_tables_and_card(fake_repo, tmp_path):
     assert f"arxiv.org/abs/{mod.PAPER_ARXIV_ID}" in card
     assert f"huggingface.co/papers/{mod.PAPER_ARXIV_ID}" in card
     assert mod.GITHUB_URL in card
+    assert "International Conference on Learning Representations (ICLR 2027)" in card
 
 
 def test_card_marks_only_the_default_config(fake_repo, tmp_path, monkeypatch):

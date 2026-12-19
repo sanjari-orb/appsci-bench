@@ -370,6 +370,8 @@ tags:
 [**arXiv**](https://arxiv.org/abs/{PAPER_ARXIV_ID}) |
 [**Code**]({GITHUB_URL})
 
+The paper has been accepted to the **International Conference on Learning Representations (ICLR 2027)**.
+
 This dataset holds the held-out evaluation cases of **AppSci-Bench**, a benchmark for LLM agents
 that act as applied scientists: given a business problem, the agent has to build, deploy and improve
 another AI system that solves it.
