@@ -37,6 +37,8 @@ import yaml
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 PAPER_ARXIV_ID = "2611.25360"
 GITHUB_URL = "https://github.com/sanjari-orb/appsci-bench"
+# The config the dataset viewer opens on, and the one `load_dataset` returns when no config is named.
+DEFAULT_CONFIG = "slides_generator"
 
 # File types whose bytes are inlined into the table. Everything else is listed by path only.
 TEXT_FILE_TYPES = frozenset({"txt", "md", "csv", "json", "jsonl", "yaml", "yml"})
@@ -331,16 +333,20 @@ def _arrow_schema():
 
 
 def render_card(tables: list[TaskTable]) -> str:
-    configs = ["configs:", "  - config_name: all", "    default: true", "    data_files:", "      - split: test", "        path: data/*/test.parquet"]
+    if DEFAULT_CONFIG not in {t.task for t in tables}:
+        raise BuildError(f"DEFAULT_CONFIG {DEFAULT_CONFIG!r} is not one of the exported tasks")
+    configs = ["configs:", "  - config_name: all", "    data_files:", "      - split: test", "        path: data/*/test.parquet"]
     for t in tables:
-        configs += [f"  - config_name: {t.task}", "    data_files:", "      - split: test", f"        path: data/{t.task}/test.parquet"]
+        configs.append(f"  - config_name: {t.task}")
+        if t.task == DEFAULT_CONFIG:
+            configs.append("    default: true")
+        configs += ["    data_files:", "      - split: test", f"        path: data/{t.task}/test.parquet"]
     total = sum(len(t.rows) for t in tables)
     task_rows = "\n".join(
         f"| {TASK_INFO[t.task]['title']} (`{t.task}`) | {TASK_INFO[t.task]['summary']} | {t.turn_type.replace('_', '-')} | {len(t.rows)} |"
         for t in tables
     )
     source_rows = "\n".join(f"| `{t.task}` | {TASK_INFO[t.task]['source']} |" for t in tables)
-    first = tables[0].task
     return f"""---
 license: cc-by-nc-4.0
 language:
@@ -363,6 +369,8 @@ tags:
 [**Paper**](https://huggingface.co/papers/{PAPER_ARXIV_ID}) |
 [**arXiv**](https://arxiv.org/abs/{PAPER_ARXIV_ID}) |
 [**Code**]({GITHUB_URL})
+
+The paper has been accepted to the **International Conference on Learning Representations (ICLR 2027)**.
 
 This dataset holds the held-out evaluation cases of **AppSci-Bench**, a benchmark for LLM agents
 that act as applied scientists: given a business problem, the agent has to build, deploy and improve
@@ -392,10 +400,10 @@ new model or agent. Results and analysis are in the
 from datasets import load_dataset
 
 # Every task in one table
-all_cases = load_dataset("Uniphore/appsci-bench", split="test")
+all_cases = load_dataset("Uniphore/appsci-bench", "all", split="test")
 
-# One task
-one_task = load_dataset("Uniphore/appsci-bench", "{first}", split="test")
+# One task (the config name is the task id; see the table below)
+one_task = load_dataset("Uniphore/appsci-bench", "airline_rebooking", split="test")
 ```
 
 ## Tasks

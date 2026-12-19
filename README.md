@@ -10,6 +10,7 @@
 </p>
 
 <p align="center">
+  <img src="https://img.shields.io/badge/ICLR-2027-4b44ce.svg" alt="Accepted at the International Conference on Learning Representations (ICLR 2027)">
   <a href="https://arxiv.org/abs/2611.25360">
     <img src="https://img.shields.io/badge/arXiv-2611.25360-b31b1b.svg" alt="arXiv 2611.25360">
   </a>
@@ -40,6 +41,7 @@ agent builder, and to regenerate the paper's tables and figures from our recorde
 
 ## 📢 Updates
 
+- **2026-12-18**: AppSci-Bench has been accepted to the **International Conference on Learning Representations (ICLR 2027)**.
 - **2026-12-09**: Held-out evaluation cases released on Hugging Face as [`Uniphore/appsci-bench`](https://huggingface.co/datasets/Uniphore/appsci-bench), with a [paper page](https://huggingface.co/papers/2611.25360).
 - **2026-11-19**: Paper released on [arXiv](https://arxiv.org/abs/2611.25360), along with the benchmark, the AppSci-Agent harness and the recorded results.
 
